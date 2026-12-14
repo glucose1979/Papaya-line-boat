@@ -69,6 +69,15 @@ def has_query_terms(index: dict, note: str) -> bool:
     return bool(terms or mentioned_ids)
 
 
+def _extra_terms(extra: list[str] | None) -> list[str]:
+    out: list[str] = []
+    for term in extra or []:
+        key = term.strip().lower()
+        if len(key) >= 2 and key not in STOP and key not in out:
+            out.append(key)
+    return out
+
+
 def _score_clause(clause: dict, terms: list[str], mentioned_ids: list[str]) -> int:
     clause_id = clause["id"]
     title = clause.get("title", "").lower()
@@ -88,18 +97,34 @@ def _score_clause(clause: dict, terms: list[str], mentioned_ids: list[str]) -> i
     return score
 
 
-def retrieve(index: dict, note: str) -> list[dict]:
+def retrieve(
+    index: dict,
+    note: str,
+    extra_terms: list[str] | None = None,
+    boost_terms: list[str] | None = None,
+) -> list[dict]:
+    """extra_terms: names added to the search (e.g. the typed drug / its generic).
+    boost_terms: names of the drug under review; clauses naming them in the title rank first."""
     clauses: list[dict] = index.get("clauses", [])
     by_id = {clause["id"]: clause for clause in clauses}
     alias_index: list[tuple[str, str]] = index.get("alias_index", [])
     terms, mentioned_ids = _terms(note, alias_index)
+    for term in _extra_terms(extra_terms):
+        if term not in terms:
+            terms.append(term)
+    boost = _extra_terms(boost_terms)
     if not terms and not mentioned_ids:
         return []
 
     ranked: list[Hit] = []
+    titled: set[str] = set()
     for clause in clauses:
         score = _score_clause(clause, terms, mentioned_ids)
         if score >= DRUG_SCORE:
+            title = clause.get("title", "").lower()
+            if boost and any(_contains(title, term) for term in boost):
+                titled.add(clause["id"])
+                score += 100
             ranked.append(Hit(clause, score))
     ranked.sort(key=lambda hit: (-hit.score, hit.clause["id"]))
 
@@ -112,7 +137,7 @@ def retrieve(index: dict, note: str) -> list[dict]:
         prefix = hit.clause["id"] + "."
         children = [clause for clause in clauses if clause["id"].startswith(prefix)]
         # Pull sub-clauses when the parent is the hit and there are only a few.
-        if len(children) <= 6:
+        if len(children) <= 6 or hit.clause["id"] in titled:
             for child in children:
                 chosen.setdefault(child["id"], hit.score - 2)
 

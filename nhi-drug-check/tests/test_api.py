@@ -39,7 +39,9 @@ class ApiTests(unittest.TestCase):
         self.assertIn("病歷摘記", html)
         self.assertIn("結果", html)
         self.assertIn("理由與送審清單", html)
-        self.assertIn("姓名", html)
+        self.assertIn("藥名", html)
+        self.assertNotIn("送出前請刪除", html)
+        self.assertNotIn("範例：", html)
 
 
 if __name__ == "__main__":

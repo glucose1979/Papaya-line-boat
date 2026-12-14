@@ -16,6 +16,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from app.drugs import mentions, resolve_drug
 from app.judge import STATUS_LABELS, judge, model_name, unmatched_response
 from app.retrieve import has_query_terms, retrieve
 from app.samples import SAMPLES
@@ -52,6 +53,8 @@ app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 class CheckRequest(BaseModel):
     note: str = Field(min_length=1, max_length=8000)
+    # Optional drug name typed by the doctor: generic or brand, English or Chinese.
+    drug: str | None = Field(default=None, max_length=200)
 
 
 def _version_payload() -> dict:
@@ -111,16 +114,34 @@ def check(body: CheckRequest):
     if not index_loaded():
         raise HTTPException(status_code=503, detail="尚未建立給付規定索引，請先執行 python scripts/ingest_rules.py")
     note = body.note.strip()
-    if ROC_ID.search(note):
+    drug = (body.drug or "").strip()
+    if ROC_ID.search(note) or (drug and ROC_ID.search(drug)):
         raise HTTPException(status_code=400, detail="摘記裡像是有身分證字號，請刪除後再送出")
     index = get_index()
-    clauses = retrieve(index, note)
+    drug_found = True
     try:
-        if not clauses:
-            kind = "no_drug" if not has_query_terms(index, note) else "no_clause"
-            judged = unmatched_response(kind)
+        if not drug:
+            clauses = retrieve(index, note)
         else:
-            judged = judge(note, clauses)
+            clauses = retrieve(index, note, extra_terms=[drug], boost_terms=[drug])
+            terms, extra, how = resolve_drug(index, drug, clauses)
+            if how != "found" or not any(mentions(c, terms) for c in clauses):
+                clauses = retrieve(
+                    index,
+                    note,
+                    extra_terms=[drug, *extra, *terms],
+                    boost_terms=[drug, *extra, *terms],
+                )
+            drug_found = any(mentions(c, terms) for c in clauses)
+            log.info("drug field how=%s found=%s clauses=%s", how, drug_found, len(clauses))
+        if not clauses:
+            kind = "no_drug" if not drug and not has_query_terms(index, note) else "no_clause"
+            judged = unmatched_response(kind)
+        elif drug and not drug_found:
+            judged = unmatched_response("no_clause")
+            judged["summary"] = f"在藥品給付規定裡找不到藥名「{drug}」的條文。" + judged["summary"]
+        else:
+            judged = judge(note, clauses, drug)
     except RuntimeError as exc:
         log.info("judge unavailable: %s", exc)
         raise HTTPException(status_code=503, detail="尚未設定 OPENAI_API_KEY，無法呼叫模型") from exc
@@ -137,6 +158,7 @@ def check(body: CheckRequest):
         "reasons": judged["reasons"],
         "missing_items": judged["missing_items"],
         "not_in_rules": status == "not_in_rules",
+        "drug": drug,
         "rules": {
             "source_page": index.get("source_page"),
             "site_updated_roc": index.get("site_updated_roc"),

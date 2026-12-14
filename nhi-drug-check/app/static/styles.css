@@ -66,30 +66,6 @@ h1 {
 h2 { margin: 0 0 12px; font-size: 1.45rem; }
 h3 { margin: 22px 0 8px; font-size: 1.2rem; }
 
-.privacy {
-  background: #fff6e0;
-  border-left: 6px solid #e0a100;
-  padding: 12px 14px;
-  border-radius: 10px;
-  font-weight: 700;
-}
-
-.samples { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
-
-.samples button, #submit {
-  font: inherit;
-  cursor: pointer;
-}
-
-.samples button {
-  background: #e7f3f1;
-  color: var(--teal-dark);
-  border: 1px solid #b7d6d1;
-  border-radius: 999px;
-  padding: 10px 14px;
-  font-weight: 700;
-}
-
 .field-label { display: block; font-weight: 700; margin-bottom: 8px; }
 
 textarea {
@@ -108,9 +84,27 @@ textarea {
 
 textarea:focus { outline: 3px solid #9fd0c8; border-color: var(--teal); }
 
+.drug-input {
+  width: 100%;
+  min-height: 60px;
+  margin-bottom: 20px;
+  border: 2px solid #b7c4be;
+  border-radius: 14px;
+  padding: 12px 16px;
+  font: inherit;
+  font-size: 1.2rem;
+  color: var(--ink);
+  background: #fcfefd;
+}
+
+.drug-input:focus { outline: 3px solid #9fd0c8; border-color: var(--teal); }
+.drug-input::placeholder { color: #6b7785; }
+
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 14px; }
 
 #submit {
+  font: inherit;
+  cursor: pointer;
   background: var(--teal);
   color: white;
   border: 0;
@@ -122,7 +116,7 @@ textarea:focus { outline: 3px solid #9fd0c8; border-color: var(--teal); }
 }
 
 #submit:disabled { opacity: 0.65; cursor: progress; }
-#submit:focus-visible, .samples button:focus-visible { outline: 3px solid #083; outline-offset: 2px; }
+#submit:focus-visible { outline: 3px solid #083; outline-offset: 2px; }
 
 .loading { font-weight: 800; color: var(--teal-dark); }
 .error {
@@ -189,5 +183,5 @@ footer { padding: 4px 0 36px; }
 @media (max-width: 640px) {
   html { font-size: 118%; }
   .card { padding: 18px 14px; }
-  #submit, .samples button { width: 100%; }
+  #submit { width: 100%; }
 }

@@ -116,7 +116,7 @@ def _ground(payload: dict, clauses: list[dict]) -> dict:
     return payload
 
 
-def _prompt(note: str, clauses: list[dict]) -> str:
+def _prompt(note: str, clauses: list[dict], drug: str = "") -> str:
     blocks = []
     for clause in clauses:
         note_trunc = "（此條僅摘入前段，若關鍵條件可能在省略處，請判資料不足。）" if clause.get("truncated") else ""
@@ -127,7 +127,14 @@ def _prompt(note: str, clauses: list[dict]) -> str:
     return (
         "以下條文來自健保署公布的藥品給付規定，請只依這些文字判斷。\n\n"
         + "\n\n".join(blocks)
-        + "\n\n---\n病歷摘記：\n"
+        + "\n\n---\n"
+        + (
+            f"本次要檢核的藥品（醫師填寫，可能是學名或商品名）：{drug.strip()}\n"
+            "請針對這個藥品判斷是否符合給付規定；摘記中提到的其他藥品只當作先前或併用治療。\n"
+            if drug.strip()
+            else ""
+        )
+        + "病歷摘記：\n"
         + note.strip()
     )
 
@@ -149,7 +156,7 @@ def unmatched_response(kind: str) -> dict:
     }
 
 
-def judge(note: str, clauses: list[dict]) -> dict:
+def judge(note: str, clauses: list[dict], drug: str = "") -> dict:
     if not clauses:
         # Caller decides no_drug vs no_clause. Default is no covering clause.
         return unmatched_response("no_clause")
@@ -169,7 +176,7 @@ def judge(note: str, clauses: list[dict]) -> dict:
     response = client.responses.create(
         model=model,
         instructions=SYSTEM,
-        input=_prompt(note, clauses),
+        input=_prompt(note, clauses, drug),
         text={
             "format": {
                 "type": "json_schema",
