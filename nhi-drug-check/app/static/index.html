@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>健保藥品給付規定檢核</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="top">
+    <p class="kicker">衛生福利部中央健康保險署 · 藥品給付規定</p>
+    <h1>用藥是否符合健保給付</h1>
+    <p class="lead">給泌尿科門診快速對照。系統只根據健保署公布的條文回答，條文沒寫的不會猜。</p>
+    <p id="version" class="version">規定版本載入中…</p>
+  </header>
+
+  <main>
+    <section class="card" aria-labelledby="input-title">
+      <h2 id="input-title">1. 病歷摘記</h2>
+      <p class="privacy">送出前請刪除姓名、身分證字號、病歷號、生日。摘記會送給模型對照條文，請不要貼上可識別個資。</p>
+      <div class="samples" id="samples"></div>
+      <label class="field-label" for="note">診斷、檢查數據、先前治療、這次要開的藥名與劑量</label>
+      <textarea id="note" rows="10" placeholder="例如：68歲男性，轉移性去勢抗性攝護腺癌，ECOG 1，已用過 docetaxel 6 個療程無效。擬開 enzalutamide 160 mg 每日一次。"></textarea>
+      <div class="actions">
+        <button id="submit" type="button">對照給付規定</button>
+        <p id="loading" class="loading" hidden>正在對照給付規定，請稍候…</p>
+      </div>
+      <p id="error" class="error" hidden></p>
+    </section>
+
+    <section class="card result-card" aria-labelledby="result-title">
+      <h2 id="result-title">2. 結果</h2>
+      <p id="status" class="status idle">尚未檢核</p>
+      <p id="summary" class="summary">貼上摘記並按下按鈕後，這裡會顯示符合、不符合，或資料不足無法判斷。</p>
+      <p id="prior" class="prior" hidden>此用法依條文須事前審查，核准後才給付。</p>
+      <p id="rules-used" class="rules-used"></p>
+    </section>
+
+    <section class="card" aria-labelledby="why-title">
+      <h2 id="why-title">3. 理由與送審清單</h2>
+      <div id="reasons">
+        <p class="empty">不符合或需要說明時，這裡會引用給付規定的條號與原文。</p>
+      </div>
+      <h3>送審應檢附／還缺什麼</h3>
+      <ul id="missing">
+        <li class="empty">若要送事前審查，缺的文件會列在這裡。</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <p id="disclaimer">本工具只協助對照健保署藥品給付規定，最終是否給付以健保署公告與審查結果為準。</p>
+  </footer>
+  <script src="/static/app.js"></script>
+</body>
+</html>
