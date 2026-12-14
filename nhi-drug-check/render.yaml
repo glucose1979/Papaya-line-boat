@@ -1,0 +1,26 @@
+# Standalone web service. Point Render at this Blueprint
+# (nhi-drug-check/render.yaml) or set the service Root Directory to nhi-drug-check.
+# Do not merge this service into a repo-root Blueprint.
+# The clause index is committed under data/index.json.
+# Refresh it with `python scripts/ingest_rules.py`, commit the new index, and redeploy.
+# Set RULES_REFRESH_HOURS (for example 168) if this instance should also re-download
+# the official files on a timer. A separate cron service would not share this disk.
+services:
+  - type: web
+    name: nhi-drug-check
+    runtime: python
+    region: singapore
+    plan: free
+    rootDir: nhi-drug-check
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-6.2-sol
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: RULES_REFRESH_HOURS
+        value: "0"
