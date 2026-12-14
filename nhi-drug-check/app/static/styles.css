@@ -118,6 +118,22 @@ textarea:focus { outline: 3px solid #9fd0c8; border-color: var(--teal); }
 #submit:disabled { opacity: 0.65; cursor: progress; }
 #submit:focus-visible { outline: 3px solid #083; outline-offset: 2px; }
 
+#clear {
+  font: inherit;
+  cursor: pointer;
+  background: #f4f6f7;
+  color: #3e4c5a;
+  border: 2px solid #8a979f;
+  border-radius: 14px;
+  min-height: 58px;
+  padding: 12px 26px;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+#clear:hover { background: #e7ebed; }
+#clear:focus-visible { outline: 3px solid #5b6b75; outline-offset: 2px; }
+
 .loading { font-weight: 800; color: var(--teal-dark); }
 .error {
   background: var(--no-bg);
@@ -184,4 +200,5 @@ footer { padding: 4px 0 36px; }
   html { font-size: 118%; }
   .card { padding: 18px 14px; }
   #submit { width: 100%; }
+  #clear { width: 100%; min-height: 62px; }
 }

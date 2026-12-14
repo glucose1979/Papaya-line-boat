@@ -1,6 +1,7 @@
 const note = document.querySelector("#note");
 const drug = document.querySelector("#drug");
 const submit = document.querySelector("#submit");
+const clearBtn = document.querySelector("#clear");
 const loading = document.querySelector("#loading");
 const error = document.querySelector("#error");
 const statusEl = document.querySelector("#status");
@@ -11,6 +12,16 @@ const reasons = document.querySelector("#reasons");
 const missing = document.querySelector("#missing");
 const version = document.querySelector("#version");
 const disclaimer = document.querySelector("#disclaimer");
+
+// 每次送出或清空都會加一，舊的請求回來時若序號不同就忽略，避免清空後又跳出舊結果。
+let requestSeq = 0;
+let activeController = null;
+
+const INITIAL = {
+  summary: summary.textContent,
+  reasons: reasons.innerHTML,
+  missing: missing.innerHTML,
+};
 
 const STATUS_CLASS = {
   符合: "ok",
@@ -108,14 +119,19 @@ async function submitNote() {
     showError("請先貼上去識別後的病歷摘記。");
     return;
   }
+  const seq = ++requestSeq;
+  const controller = new AbortController();
+  activeController = controller;
   setBusy(true);
   try {
     const response = await fetch("/api/check", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ note: text, drug: drug.value.trim() }),
+      signal: controller.signal,
     });
     const data = await response.json();
+    if (seq !== requestSeq) return;
     if (!response.ok) {
       const detail = data.detail;
       showError(typeof detail === "string" ? detail : "對照失敗，請稍後再試。");
@@ -123,11 +139,38 @@ async function submitNote() {
     }
     renderResult(data);
   } catch (err) {
+    if (seq !== requestSeq) return;
     showError("網路中斷，沒有完成對照。");
   } finally {
-    setBusy(false);
+    if (seq === requestSeq) {
+      activeController = null;
+      setBusy(false);
+    }
   }
 }
+
+function clearAll() {
+  requestSeq += 1;
+  if (activeController) {
+    activeController.abort();
+    activeController = null;
+  }
+  drug.value = "";
+  note.value = "";
+  setBusy(false);
+  showError("");
+  statusEl.textContent = "尚未檢核";
+  statusEl.className = "status idle";
+  summary.textContent = INITIAL.summary;
+  prior.hidden = true;
+  rulesUsed.textContent = "";
+  reasons.innerHTML = INITIAL.reasons;
+  missing.innerHTML = INITIAL.missing;
+  drug.focus();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+clearBtn.addEventListener("click", clearAll);
 
 submit.addEventListener("click", submitNote);
 note.addEventListener("keydown", (event) => {
