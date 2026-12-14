@@ -28,6 +28,7 @@ from curl_cffi import requests  # noqa: E402
 
 from app.chunking import chunk_regulation, clause_title, section_number_from_title  # noqa: E402
 from app.extract import extract_text  # noqa: E402
+from app.store import add_supplemental  # noqa: E402
 
 SOURCE_PAGE = "https://www.nhi.gov.tw/ch/cp-7593-ad2a9-3397-1.html"
 READER_PAGE = "https://r.jina.ai/" + SOURCE_PAGE
@@ -226,6 +227,7 @@ def build() -> dict:
 
 def main() -> None:
     index = build()
+    add_supplemental(index)
     INDEX_PATH.parent.mkdir(parents=True, exist_ok=True)
     INDEX_PATH.write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"wrote {INDEX_PATH} clauses={index['clause_count']} site_updated={index['site_updated_roc']}")

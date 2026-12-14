@@ -1,0 +1,28 @@
+{
+ "note": "Official 特殊材料給付規定 clauses added by hand because the 藥品給付規定 do not cover these items. Text copied from the official PDF; the PDF font maps 一 to U+31D0, stored as 一.",
+ "clauses": [
+  {
+   "id": "D113-2",
+   "section": "特材",
+   "title": "膀胱灌注液（特殊材料；玻尿酸膀胱灌注 hyaluronic acid / sodium hyaluronate intravesical instillation，如Cystistat喜仕、海優樂Hyauro、療復Leofor）",
+   "text": "D113-2 膀胱灌注液（全民健康保險特殊材料給付規定）\n膀胱灌注液之適應症及使用規範：(自112.1.1起生效)\n一、適應症如下：\n(一)間質性膀胱炎：以病理報告，或明確的膀胱鏡確定後，事前審查核准後使用。\n(二)出血性膀胱炎：在傳統清血塊，電燒無效後，檢附照片及病歷經事前審查核准後使用。\n二、原則上每一療程以六個月為限，療程結束前應以排尿紀錄本及Global Response Assessment scale(整體治療反應評估分級)評估其療效分數達4分以上。如症狀未完全改善且無不良反應出現者，可再繼續申請另一療程。",
+   "aliases": [
+    "玻尿酸",
+    "玻璃酸",
+    "透明質酸",
+    "hyaluronic",
+    "hyaluronate",
+    "cystistat",
+    "hyauro",
+    "leofor",
+    "膀胱灌注液"
+   ],
+   "chapter_title": "全民健康保險特殊材料給付規定(115.11.19更新)",
+   "file_updated": "115.11.19",
+   "source_url": "https://www.nhi.gov.tw/ch/dl-60987-688e87d0a4994a74be3339cae923845a-1.pdf",
+   "source_page": "https://www.nhi.gov.tw/ch/cp-11366-1966b-3410-1.html",
+   "parent_id": null,
+   "supplemental": true
+  }
+ ]
+}
