@@ -1,4 +1,5 @@
 const note = document.querySelector("#note");
+const drug = document.querySelector("#drug");
 const submit = document.querySelector("#submit");
 const loading = document.querySelector("#loading");
 const error = document.querySelector("#error");
@@ -10,7 +11,6 @@ const reasons = document.querySelector("#reasons");
 const missing = document.querySelector("#missing");
 const version = document.querySelector("#version");
 const disclaimer = document.querySelector("#disclaimer");
-const samples = document.querySelector("#samples");
 
 const STATUS_CLASS = {
   符合: "ok",
@@ -52,18 +52,6 @@ async function loadMeta() {
   const when = data.site_updated_roc ? `頁面更新日期 ${data.site_updated_roc}` : "更新日期未標示";
   version.textContent = `規定版本：健保署藥品給付規定（${when}），索引建置 ${data.indexed_at || ""}，共 ${data.clause_count} 條。模型 ${data.model}。`;
   if (data.disclaimer) disclaimer.textContent = data.disclaimer;
-  const sampleResponse = await fetch("/api/samples");
-  const sampleData = await sampleResponse.json();
-  for (const sample of sampleData.samples) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = sample.label;
-    button.addEventListener("click", () => {
-      note.value = sample.note.trim();
-      note.focus();
-    });
-    samples.append(button);
-  }
 }
 
 function renderResult(data) {
@@ -125,7 +113,7 @@ async function submitNote() {
     const response = await fetch("/api/check", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ note: text }),
+      body: JSON.stringify({ note: text, drug: drug.value.trim() }),
     });
     const data = await response.json();
     if (!response.ok) {
@@ -144,5 +132,12 @@ async function submitNote() {
 submit.addEventListener("click", submitNote);
 note.addEventListener("keydown", (event) => {
   if ((event.ctrlKey || event.metaKey) && event.key === "Enter") submitNote();
+});
+drug.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    if (note.value.trim()) submitNote();
+    else note.focus();
+  }
 });
 loadMeta();
