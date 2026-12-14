@@ -36,6 +36,14 @@ EXPANSIONS: list[tuple[tuple[str, ...], tuple[str, ...]]] = [
     (("pcsk9",), ("evolocumab", "alirocumab")),
     (("radium-223", "radium 223", "鐳-223", "xofigo"), ("radium-223", "radium")),
     (("denosumab", "針骨保存", "xgeva"), ("denosumab",)),
+    # 膀胱灌注液 is a 特殊材料 (D113-2), not a 藥品; brands from the 特材收載品項表.
+    (
+        (
+            "玻尿酸", "玻璃酸", "透明質酸", "hyaluronic", "hyaluronate", "cystistat", "喜仕",
+            "hyacyst", "ialuril", "海優樂", "hyauro", "療復", "leofor", "膀胱灌注液",
+        ),
+        ("玻尿酸", "hyaluronic", "cystistat", "膀胱灌注液"),
+    ),
 ]
 
 
