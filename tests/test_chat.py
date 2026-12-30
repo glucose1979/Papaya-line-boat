@@ -332,7 +332,7 @@ class ChatTests(unittest.TestCase):
 
         self.assertEqual(answer, "查到了，週三上午有門診。")
         self.assertEqual(len(self.calls), 2)
-        self.assertEqual(self.calls[0]["model"], "gpt-6.1-terra")
+        self.assertEqual(self.calls[0]["model"], "gpt-6-luna")
         self.assertEqual(
             self.calls[0]["reasoning"]["effort"],
             "low"
