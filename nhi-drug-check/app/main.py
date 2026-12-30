@@ -12,7 +12,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -50,6 +50,16 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(title="健保藥品給付規定檢核", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
+# 不讓搜尋引擎收錄：所有回應都加上 noindex 標頭。
+ROBOTS_TAG = "noindex, nofollow, noarchive"
+
+
+@app.middleware("http")
+async def add_robots_header(request, call_next):
+    response = await call_next(request)
+    response.headers["X-Robots-Tag"] = ROBOTS_TAG
+    return response
+
 
 class CheckRequest(BaseModel):
     note: str = Field(min_length=1, max_length=8000)
@@ -83,6 +93,11 @@ def _version_payload() -> dict:
 @app.get("/")
 def home() -> FileResponse:
     return FileResponse(STATIC / "index.html")
+
+
+@app.get("/robots.txt", include_in_schema=False)
+def robots_txt() -> PlainTextResponse:
+    return PlainTextResponse("User-agent: *\nDisallow: /\n", media_type="text/plain")
 
 
 @app.get("/health")
